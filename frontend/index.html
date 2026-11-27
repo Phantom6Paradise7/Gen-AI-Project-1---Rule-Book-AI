@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuleBook AI — Intelligent Policy & Rulebook Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobileBackdrop" class="mobile-backdrop d-none"></div>
+
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="leftSidebar" class="sidebar sidebar-left glass-panel">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="rbGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#rbGrad)" />
+              <path d="M10 11.5C10 10.67 10.67 10 11.5 10H17V26H11.5C10.67 26 10 25.33 10 24.5V11.5Z" fill="white" fill-opacity="0.92" />
+              <path d="M19 10H24.5C25.33 10 26 10.67 26 11.5V24.5C26 25.33 25.33 26 24.5 26H19V10Z" fill="white" fill-opacity="0.65" />
+              <circle cx="22.5" cy="14.5" r="1.5" fill="#0B1024" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">RuleBook AI</div>
+            <div class="brand-tag">Grounded Policy Copilot</div>
+          </div>
+        </div>
+        <button id="closeLeftSidebarBtn" class="btn btn-icon d-lg-none" title="Close menu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="px-3 pt-2 pb-3">
+        <button id="newChatBtn" class="btn btn-gradient w-100 d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-plus-lg"></i>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <nav class="left-nav px-2" aria-label="Primary Navigation">
+        <button class="nav-item active" data-nav="chat">
+          <i class="bi bi-chat-square-text"></i>
+          <span>Chat History</span>
+          <span id="historyCountBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-nav="documents">
+          <i class="bi bi-folder2-open"></i>
+          <span>Uploaded Documents</span>
+          <span id="docsCountBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-nav="knowledge">
+          <i class="bi bi-diagram-3"></i>
+          <span>Knowledge Base</span>
+        </button>
+        <button class="nav-item" data-nav="settings">
+          <i class="bi bi-sliders"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Dynamic Left Sidebar Panel Content -->
+      <div class="sidebar-scroll px-3 py-2">
+        <!-- Chat History List -->
+        <div id="navSectionChat" class="nav-panel">
+          <div class="section-label">Recent Conversations</div>
+          <div id="chatHistoryList" class="history-list">
+            <div class="empty-mini">No conversations yet. Ask a rulebook question to begin.</div>
+          </div>
+        </div>
+
+        <!-- Uploaded Documents Quick List -->
+        <div id="navSectionDocuments" class="nav-panel d-none">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="section-label mb-0">Rulebook Library</span>
+            <button id="sidebarUploadTrigger" class="btn btn-xs btn-outline-accent">
+              <i class="bi bi-cloud-upload me-1"></i>Upload
+            </button>
+          </div>
+          <div id="leftDocsList" class="mini-docs-list">
+            <div class="empty-mini">No documents uploaded yet.</div>
+          </div>
+        </div>
+
+        <!-- Knowledge Base Summary -->
+        <div id="navSectionKnowledge" class="nav-panel d-none">
+          <div class="section-label">Vector Knowledge Base</div>
+          <div class="kb-stat-card glass-card p-3 mb-2">
+            <div class="kb-metric">
+              <span class="kb-label">Indexed Documents</span>
+              <span id="kbDocCount" class="kb-value">0</span>
+            </div>
+            <div class="kb-metric">
+              <span class="kb-label">Semantic Chunks</span>
+              <span id="kbChunkCount" class="kb-value">0</span>
+            </div>
+            <div class="kb-metric">
+              <span class="kb-label">Vector Engine</span>
+              <span class="kb-value text-accent">FAISS</span>
+            </div>
+            <div class="kb-metric mb-0">
+              <span class="kb-label">Embedding Dim</span>
+              <span id="kbDimCount" class="kb-value">768</span>
+            </div>
+          </div>
+          <p class="small text-secondary mb-2">
+            Every uploaded document is cleaned, chunked with section &amp; page metadata, and indexed for strict grounded retrieval.
+          </p>
+          <button id="kbSelectAllDocsBtn" class="btn btn-sm btn-outline-light w-100">
+            <i class="bi bi-check2-all me-1"></i>Activate All Documents
+          </button>
+        </div>
+
+        <!-- Settings Summary -->
+        <div id="navSectionSettings" class="nav-panel d-none">
+          <div class="section-label">Workspace Settings</div>
+          <div class="glass-card p-3 small">
+            <div class="mb-2 d-flex justify-content-between">
+              <span class="text-secondary">AI Status</span>
+              <span id="settingsApiStatus" class="badge bg-secondary">Checking...</span>
+            </div>
+            <div class="mb-2 d-flex justify-content-between">
+              <span class="text-secondary">Gemini Model</span>
+              <span id="settingsModelName" class="font-mono text-light">-</span>
+            </div>
+            <div class="mb-2 d-flex justify-content-between">
+              <span class="text-secondary">Embeddings</span>
+              <span id="settingsEmbedModel" class="font-mono text-light">-</span>
+            </div>
+            <div class="mb-3 d-flex justify-content-between">
+              <span class="text-secondary">Max Upload</span>
+              <span id="settingsMaxFile" class="font-mono text-light">15 MB</span>
+            </div>
+            <button id="openSettingsModalBtn" class="btn btn-sm btn-outline-accent w-100">
+              <i class="bi bi-gear me-1"></i>Open Preferences
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="connectionPill">
+          <span class="status-dot"></span>
+          <span id="connectionLabel">Connecting...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CHAT AREA ==================== -->
+    <main class="main-workspace">
+      <!-- Top Bar -->
+      <header class="topbar glass-panel">
+        <div class="d-flex align-items-center gap-2">
+          <button id="openLeftSidebarBtn" class="btn btn-icon d-lg-none" title="Open navigation">
+            <i class="bi bi-list"></i>
+          </button>
+          <div>
+            <h1 class="topbar-title mb-0" id="activeSessionTitle">RuleBook Assistant</h1>
+            <div class="topbar-subtitle">
+              <span id="activeScopeBadge" class="scope-pill">
+                <i class="bi bi-shield-check me-1"></i>Strict Document Grounding
+              </span>
+              <span id="activeDocsCounter" class="text-secondary small ms-2">0 active docs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button id="openCompareModalBtn" class="btn btn-sm btn-glass d-none d-sm-inline-flex align-items-center gap-1" title="Compare two rules">
+            <i class="bi bi-layout-split"></i>
+            <span>Compare</span>
+          </button>
+          <button id="openSummarizeModalBtn" class="btn btn-sm btn-glass d-none d-sm-inline-flex align-items-center gap-1" title="Summarize a rulebook or chapter">
+            <i class="bi bi-file-earmark-text"></i>
+            <span>Summarize</span>
+          </button>
+          <button id="topUploadBtn" class="btn btn-sm btn-gradient d-flex align-items-center gap-1">
+            <i class="bi bi-cloud-arrow-up"></i>
+            <span class="d-none d-md-inline">Upload Rulebook</span>
+          </button>
+          <button id="openRightSidebarBtn" class="btn btn-icon d-xl-none" title="View sources & documents">
+            <i class="bi bi-layout-sidebar-inset-reverse"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mode Selector Bar -->
+      <div class="mode-bar" role="tablist" aria-label="Chatbot Modes">
+        <button class="mode-pill active" data-mode="ask" title="Direct grounded answers">
+          <i class="bi bi-search"></i> Ask Rulebook
+        </button>
+        <button class="mode-pill" data-mode="explain" title="Plain-language beginner explanations">
+          <i class="bi bi-lightbulb"></i> Explain Simply
+        </button>
+        <button class="mode-pill" data-mode="summarize" title="Summarize chapters or documents">
+          <i class="bi bi-card-text"></i> Rule Summarizer
+        </button>
+        <button class="mode-pill" data-mode="compare" title="Compare two rules or policies">
+          <i class="bi bi-arrow-left-right"></i> Rule Comparison
+        </button>
+        <button class="mode-pill" data-mode="scenario" title="Test a hypothetical scenario against rules">
+          <i class="bi bi-signpost-split"></i> Scenario Analysis
+        </button>
+        <button class="mode-pill" data-mode="important" title="Extract key rules, deadlines & penalties">
+          <i class="bi bi-exclamation-diamond"></i> Important Rules
+        </button>
+      </div>
+
+      <!-- Alert Banner -->
+      <div id="alertBanner" class="alert-banner d-none" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <i id="alertIcon" class="bi bi-exclamation-triangle-fill"></i>
+          <span id="alertText"></span>
+        </div>
+        <button id="dismissAlertBtn" class="btn btn-icon btn-sm" aria-label="Dismiss alert">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+
+      <!-- Chat Feed -->
+      <section id="chatFeed" class="chat-feed">
+        <!-- Welcome State -->
+        <div id="welcomeView" class="welcome-card glass-card">
+          <div class="welcome-badge">
+            <i class="bi bi-stars me-1"></i> Retrieval-Augmented Rulebook Intelligence
+          </div>
+          <h2 class="welcome-title">Ask anything about your rulebooks, policies &amp; regulations.</h2>
+          <p class="welcome-desc">
+            Upload PDF, DOCX, or TXT rulebooks. RuleBook AI indexes every section and page, verifies facts strictly against your uploaded files, and cites exact passages with relevance scores.
+          </p>
+
+          <!-- Inline Drag & Drop Zone -->
+          <div id="welcomeDropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop rulebooks here or click to upload">
+            <div class="drop-zone-icon">
+              <i class="bi bi-file-earmark-arrow-up"></i>
+            </div>
+            <div class="drop-zone-title">Drag &amp; drop rulebooks here, or <span class="text-accent">browse files</span></div>
+            <div class="drop-zone-sub">Supports PDF, DOCX, and TXT (up to <span id="welcomeMaxSize">15</span> MB per file, multi-file upload supported)</div>
+          </div>
+
+          <!-- Suggested Questions -->
+          <div class="suggested-wrap mt-4">
+            <div class="section-label text-center mb-2">Suggested Prompts</div>
+            <div id="suggestedQuestions" class="suggested-grid"></div>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div id="messagesContainer" class="messages-container d-none"></div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="message-row assistant d-none">
+          <div class="avatar avatar-ai"><i class="bi bi-robot"></i></div>
+          <div class="message-bubble glass-card typing-bubble">
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="typing-text">Retrieving rulebook passages &amp; verifying citations...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suggested Chips Bar (Compact when chat active) -->
+      <div id="compactSuggestions" class="compact-suggestions d-none"></div>
+
+      <!-- Chat Input Composer -->
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer glass-card">
+          <button type="button" id="composerUploadBtn" class="btn btn-icon composer-attach" title="Upload PDF, DOCX, or TXT">
+            <i class="bi bi-paperclip"></i>
+          </button>
+          <textarea
+            id="questionInput"
+            class="composer-input"
+            rows="1"
+            placeholder="Ask a question about your uploaded rulebooks..."
+            aria-label="Ask a question"
+          ></textarea>
+          <button type="submit" id="sendBtn" class="btn btn-gradient composer-send" title="Send message">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+        <div class="composer-meta">
+          <span>Mode: <strong id="composerModeLabel">Ask Rulebook</strong></span>
+          <span class="d-none d-sm-inline">Press <kbd>Enter</kbd> to send, <kbd>Shift + Enter</kbd> for new line</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== RIGHT SIDEBAR ==================== -->
+    <aside id="rightSidebar" class="sidebar sidebar-right glass-panel">
+      <div class="sidebar-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-journal-check text-accent"></i>
+          <span class="fw-semibold">Context &amp; Citations</span>
+        </div>
+        <button id="closeRightSidebarBtn" class="btn btn-icon d-xl-none" title="Close panel">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll px-3 py-3">
+        <!-- Active Documents -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="section-label mb-0">Active Documents</span>
+            <button id="toggleAllActiveBtn" class="btn btn-link btn-xs p-0 text-accent text-decoration-none">Toggle All</button>
+          </div>
+          <div id="activeDocsList" class="active-docs-list">
+            <div class="empty-mini">Upload a rulebook to activate semantic search.</div>
+          </div>
+        </div>
+
+        <!-- Document Information -->
+        <div class="mb-4">
+          <span class="section-label">Document Information</span>
+          <div id="docInfoCard" class="glass-card p-3 doc-info-card">
+            <div class="empty-mini">Select or upload a document to inspect metadata and sections.</div>
+          </div>
+        </div>
+
+        <!-- Retrieved Rule Sections -->
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="section-label mb-0">Retrieved Rule Sections</span>
+            <span id="citationCountBadge" class="nav-badge">0</span>
+          </div>
+          <div id="retrievedSourcesList" class="sources-list">
+            <div class="empty-mini">Ask a question to inspect retrieved passages and relevance scores.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Hidden Multi-file Input -->
+  <input type="file" id="hiddenFileInput" class="d-none" multiple accept=".pdf,.docx,.txt" />
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Upload Modal -->
+  <div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-0">
+          <h5 class="modal-title"><i class="bi bi-cloud-arrow-up text-accent me-2"></i>Upload Rulebooks</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalDropZone" class="drop-zone mb-3" tabindex="0" role="button">
+            <div class="drop-zone-icon"><i class="bi bi-files"></i></div>
+            <div class="drop-zone-title">Drop PDF, DOCX, or TXT files here</div>
+            <div class="drop-zone-sub">or click to choose multiple files (max 15 MB each)</div>
+          </div>
+          <div id="uploadProgressArea" class="d-none">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+              <span id="uploadProgressText" class="small">Extracting text &amp; indexing embeddings...</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-secondary border-opacity-25">
+          <div>
+            <h5 class="modal-title mb-0" id="previewModalTitle">Document Preview</h5>
+            <small class="text-secondary" id="previewModalMeta"></small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="previewSectionsWrap" class="mb-3"></div>
+          <div class="section-label">Extracted Text Preview</div>
+          <pre id="previewTextBody" class="preview-pre"></pre>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button id="previewSummarizeBtn" type="button" class="btn btn-gradient btn-sm">
+            <i class="bi bi-card-text me-1"></i>Summarize This Document
+          </button>
+          <button type="button" class="btn btn-glass btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summarize Modal -->
+  <div class="modal fade" id="summarizeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-0">
+          <h5 class="modal-title"><i class="bi bi-file-earmark-text text-accent me-2"></i>Rule Summarizer</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="summarizeForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="summarizeDocSelect" class="form-label small text-secondary">Target Rulebook</label>
+              <select id="summarizeDocSelect" class="form-select glass-input">
+                <option value="">All Active Documents</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="summarizeChapterInput" class="form-label small text-secondary">Chapter, Section, or Topic (optional)</label>
+              <input
+                type="text"
+                id="summarizeChapterInput"
+                class="form-control glass-input"
+                placeholder="e.g., Chapter 4 Penalties, Leave Policy, Safety Rules..."
+              />
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-gradient btn-sm">Generate Summary</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Rules Modal -->
+  <div class="modal fade" id="compareModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-0">
+          <h5 class="modal-title"><i class="bi bi-layout-split text-accent me-2"></i>Compare Two Rules</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="compareForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="compareRuleA" class="form-label small text-secondary">Rule or Topic A</label>
+              <input
+                type="text"
+                id="compareRuleA"
+                class="form-control glass-input mb-2"
+                placeholder="e.g., Remote work eligibility for full-time staff"
+                required
+              />
+              <select id="compareDocA" class="form-select form-select-sm glass-input">
+                <option value="">Search across all documents</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="compareRuleB" class="form-label small text-secondary">Rule or Topic B</label>
+              <input
+                type="text"
+                id="compareRuleB"
+                class="form-control glass-input mb-2"
+                placeholder="e.g., Remote work rules for contractors"
+                required
+              />
+              <select id="compareDocB" class="form-select form-select-sm glass-input">
+                <option value="">Search across all documents</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-gradient btn-sm">Compare Rules</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-0">
+          <h5 class="modal-title"><i class="bi bi-sliders text-accent me-2"></i>RuleBook AI Settings</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="glass-card p-3 mb-3 small">
+            <div class="fw-semibold mb-2">Backend AI Configuration (Server-Side)</div>
+            <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
+              <span class="text-secondary">Generation Model</span>
+              <span id="modalModelName" class="font-mono">-</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
+              <span class="text-secondary">Embedding Model</span>
+              <span id="modalEmbedName" class="font-mono">-</span>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <span class="text-secondary">API Key Protection</span>
+              <span class="text-success"><i class="bi bi-lock-fill me-1"></i>Secured in .env</span>
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="autoOpenSourcesToggle" checked />
+            <label class="form-check-label small" for="autoOpenSourcesToggle">
+              Auto-highlight top retrieved rule section after each answer
+            </label>
+          </div>
+
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="compactSuggestionsToggle" checked />
+            <label class="form-check-label small" for="compactSuggestionsToggle">
+              Show quick follow-up prompt suggestions above input box
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-gradient btn-sm" data-bs-dismiss="modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script src="/static/script.js"></script>
+</body>
+</html>

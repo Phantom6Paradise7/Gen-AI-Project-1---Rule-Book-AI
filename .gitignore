@@ -1,0 +1,23 @@
+# Secrets & Environment
+.env
+.env.local
+
+# Python Virtual Environment & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime User Data & Vector Index
+uploads/*
+!uploads/.gitkeep
+vector_db/*
+!vector_db/.gitkeep
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
